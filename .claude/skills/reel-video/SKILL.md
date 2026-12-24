@@ -1,6 +1,6 @@
 ---
 name: reel-video
-description: Verilen bir konuyu (tarih, gizem, suç, biyografi, ekonomi…) Amed Güncel için earn.edits tarzında ~30–45 saniyelik dikey (9:16) Türkçe anlatımlı bir reel videoya çevirir ve bitmiş MP4'ü teslim eder. Araştırma, senaryo, gerçek fotoğraf bulma + maskeleme, gerekirse AI görsel (Magnific), seslendirme + müzik + efekt (ElevenLabs / Magnific), After Effects'te 3B kameralı kurgu (ExtendScript) ve render adımlarını kapsar. Kullanıcı "şu konuda video yap", "reel yap", "earn tarzı video", "bunu videoya çevir", "X. saniyedeki kareyi değiştir" dediğinde kullan.
+description: Verilen bir konuyu (tarih, gizem, suç, biyografi, ekonomi…) Amed Güncel için earn.edits tarzında ~30–45 saniyelik dikey (9:16) Türkçe anlatımlı bir reel videoya çevirir ve bitmiş MP4'ü teslim eder. Araştırma, senaryo, gerçek fotoğraf bulma + maskeleme, gerekirse AI görsel (Magnific), seslendirme (Gemini TTS; Kürtçe kelimeleri doğru okur) + müzik + efekt (ElevenLabs / Magnific), After Effects'te 3B kameralı kurgu (ExtendScript) ve render adımlarını kapsar. Kullanıcı "şu konuda video yap", "reel yap", "earn tarzı video", "bunu videoya çevir", "X. saniyedeki kareyi değiştir" dediğinde kullan.
 ---
 
 # reel-video: konudan bitmiş reel'e
@@ -46,7 +46,7 @@ Betikler: `S=~/.claude/skills/reel-video/scripts`. Ortak dosyalar shotlist'te `$
 
 ### 0. Ortam — `references/kurulum.md`
 Python ortamı (Pillow, opencv, faster-whisper), ffmpeg, After Effects + `aerender`, Magnific / ElevenLabs
-bağlayıcıları. Eksik olanı tek satırda söyle. AE yoksa dur ve sor: bu görünüm ffmpeg önizlemesiyle üretilemez.
+bağlayıcıları, Gemini anahtarı (`~/.config/gemini/api_key`, seslendirme için). Eksik olanı tek satırda söyle. AE yoksa dur ve sor: bu görünüm ffmpeg önizlemesiyle üretilemez.
 
 ### 1. Brief
 Konu, süre (kullanıcı ne dediyse; söylemediyse 30–45 sn), stil. `references/marka.md`'deki varsayılanları
@@ -58,7 +58,7 @@ olaylarda kimseyi fail ilan etme, tarafları kötüleyen sıfat kullanma; mahkem
 Kaynakları `brief.md`'ye ekle.
 
 ### 3. Senaryo — `references/senaryo.md`
-Kanca → bağlam → dönüm → kanıt → sonuç → kapanış cümlesi. Seslendirme bu anlatıcıda ≈ **2,15 kelime/sn** çıkıyor:
+Kanca → bağlam → dönüm → kanıt → sonuç → kapanış cümlesi. Seslendirme (Gemini TTS, Charon) ≈ **2,0–2,15 kelime/sn** çıkıyor:
 30 sn'lik video için ≈ 58–62 kelime yaz (27 sn anlatım + 3,3 sn kapanış animasyonu). Rakamları yazıyla yaz;
 altyazıda rakam görünsün istiyorsan seslendirmeden **sonra** shotlist'teki `narration`'ı rakama çevir.
 
@@ -81,11 +81,13 @@ Sahne 1,5–3,5 sn. Çerçeve ve geçişleri çeşitlendir (aynı geçiş art ar
 ### 6. Maliyet onayı
 Ücretli her kalemi (görsel, maske, ses, müzik, efekt) kredisiyle listele; kullanıcı onaylamadan üretme. Onaylanan
 bütçenin içinde kalan küçük ek kalemler (maske 35, arka plan silme 3 kredi) için yeniden sorma, sonunda raporla.
-ElevenLabs kotası dar: iki denemeden fazlası sığmayabilir; gerekirse seslendirmeyi Magnific `audio_tts` ile yap.
+Seslendirme Gemini TTS ile yapılır ve ücretsiz katmandadır (ücretliye geçilirse 30 sn ≈ 0,01 $): onay gerektirmez,
+yine de raporla. Müzik ve efektler ElevenLabs modelleriyle (Magnific kredisi) üretilir.
 
 ### 7. Ses — `references/ses.md`
-Seslendirme (ElevenLabs, "Ogün Can" anlatıcısı) → hedef süreye `atempo` ile oturt → `words.py` ile kelime zamanları
-→ müzik + 4 efekt (Magnific). Efektler `projeler/_ortak/` altında saklanıp yeniden kullanılabilir.
+Seslendirme (**Gemini TTS**, `gemini_tts.py`, "Charon" sesi) → hedef süreye `atempo` ile oturt → `words.py` ile kelime
+zamanları → müzik + 4 efekt (**ElevenLabs** modelleri, Magnific üzerinden). Konuşmayı ElevenLabs ile üretme: Kürtçe
+kelimeleri okuyamıyor. Efektler `projeler/_ortak/` altında saklanıp yeniden kullanılabilir.
 
 ### 8. Kur ve render al — `references/after-effects.md`
 ```bash

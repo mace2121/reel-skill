@@ -29,6 +29,8 @@ Hazır `look` bloğu:
 ```
 
 ## Araç tercihleri
+- **Kalıcı tercih (2026-12-24):** konuşma **Gemini TTS** (`gemini_tts.py`, Charon), müzik ve alt sesler / efektler
+  **ElevenLabs**. Sebep: ElevenLabs Kürtçe kelimeleri okuyamıyor. Aşağıdaki eski notlardaki seslendirme araçları geçersiz.
 Kullanıcı videoya göre araç söyleyebilir; söylediği araçlar o video için onay sayılır (yine de harcamayı raporla).
 - El Cezerî videosunda: görsel üretimi ve arka plan silme **Higgsfield** (`generate_image_batch`, model `gpt_image_2_6`,
   görsel başı 0,25 kredi; `remove_background`), ses **Magnific** (`audio_tts` ElevenLabs sesleriyle, müzik, efekt).

@@ -8,8 +8,10 @@ ls -d /Applications/Adobe\ After\ Effects*            # AE + aerender
 ffmpeg -version | head -1
 ls ~/Library/Fonts | grep -iE "AmedBaslik|Poppins-SemiBold|Playfair"
 ```
-- Bağlayıcılar: Magnific (görsel, maske, müzik, efekt) ve ElevenLabs (seslendirme) araçları listede mi; bakiyelere bak
+- Bağlayıcılar: Magnific (görsel, maske; müzik ve efekt ElevenLabs modelleriyle) araçları listede mi; bakiyelere bak
   (`magnific_start`, `account_get_usage`).
+- Seslendirme için Gemini anahtarı: `test -s ~/.config/gemini/api_key` (AI Studio anahtarı; içeriğini yazdırma). Yoksa
+  kullanıcıdan `aistudio.google.com` → API keys'ten alıp bu dosyaya kendisinin yazmasını iste.
 - AE'de Settings → Scripting & Expressions → **Allow Scripts to Write Files and Access Network** açık olmalı.
 
 ## Python ortamı
