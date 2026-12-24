@@ -9,7 +9,7 @@ dağınık kelime sahneleri, halftone-toz-gren dokuları, sis, kanal kapanışı
 
 ```
 konu → araştırma → Türkçe senaryo → gerçek fotoğraflar (+ maske, gerekirse AI görsel) → sahne listesi
-     → Türkçe seslendirme + müzik + efektler (ElevenLabs / Magnific) → kelime zamanları
+     → seslendirme (Gemini TTS) + müzik + efektler (ElevenLabs / Magnific) → kelime zamanları
      → After Effects projesi (3B kamera) → render → kare kare kontrol → MP4
 ```
 
@@ -28,7 +28,8 @@ olduğu bilgisayarda):
 1. `git clone https://github.com/mace2121/reel-skill.git && cd reel-skill && bash install.sh`
 2. Python 3.10+ + `pip install pillow opencv-python-headless faster-whisper`, ffmpeg
 3. After Effects 2023+ (macOS'ta betik `osascript` ile, render `aerender` ile çalışır)
-4. claude.ai bağlayıcıları: Magnific, ElevenLabs
+4. claude.ai bağlayıcıları: Magnific, ElevenLabs (müzik, efekt). Seslendirme için Google AI Studio anahtarı:
+   `~/.config/gemini/api_key` dosyasına yaz (repoya koyma)
 5. Fontlar: `assets/fonts/` içindekileri sisteme kur; ayrıca Playfair Display Italic
 6. Doku ve sis: lisanslı paketlerden üretildiği için repoda yok — `assets/doku/README.md`
 
@@ -51,6 +52,7 @@ Claude önce maliyet listesini (görsel / ses / müzik üretimi) gösterir, onay
 | `frame_sheets.py` | videoyu zaman etiketli kare föylerine çevirir (kontrol ve referans analizi) |
 | `layer_prep.py` | fotoğraf + maske → hizalı katmanlar (siyah-beyaz arka plan, renkli konu, kontur) |
 | `cutout_prep.py` | arka planı silinmiş figürü 9:16 tuvale oturtur, sticker kenarlığı ekler |
+| `gemini_tts.py` | senaryoyu Gemini TTS ile seslendirir (Kürtçe kelimeleri doğru okur) |
 | `words.py` | seslendirmeden kelime zamanları (faster-whisper, yerel) |
 | `prep_overlays.sh` | 4K yatay doku / sis kliplerini 1080x1920'ye çevirir |
 | `styles.py` | stil ön ayarları · `preview_ffmpeg.py`: eski, düz önizleme (yeni görünümü göstermez) |
