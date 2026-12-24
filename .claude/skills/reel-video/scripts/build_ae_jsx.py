@@ -56,6 +56,8 @@ def prepare(tl, aep, mp4, render_now, om_template):
                 t["font"] = st["fonts"].get(t["font_key"], t["font"])
             if t.get("over"):
                 t["over"] = t["over"] if t.get("keep_case") else (tr_upper(t["over"]) if tl["style"] == "earn" else t["over"])
+                # üst satır da ekran genişliğinin %88'ini geçmesin
+                t["over_size"] = int(min(t.get("over_size", round(t["size"] * 0.42)), 0.88 * W / max(len(t["over"]) * 0.47, 1)))
             s["title"] = t
         if s.get("marks"):   # fosforlu kalem / alt çizgi / elle çizilmiş elips
             s["marks"] = [dict(m, rgb=color(st, m.get("color", "yellow"))) for m in s["marks"]]
@@ -597,6 +599,7 @@ for (var i = 0; i < D.scenes.length; i++) {
   }
 
   // ---- işaretler: fosforlu kalem süpürmesi, alt çizgi, elle çizilmiş elips (konumlar 0-1 kesir; x,y = merkez)
+  var frontMarks = [];
   if (sc.marks) {
     for (var mi = 0; mi < sc.marks.length; mi++) {
       var mk0 = sc.marks[mi], ma = a + (mk0.at === undefined ? 0.3 : mk0.at), mb2 = mk0.until ? a + mk0.until : b + TAIL, md = mk0.dur || 0.35;
@@ -605,6 +608,7 @@ for (var i = 0; i < D.scenes.length; i++) {
         if (mk0.type === "ellipse") {
           var me = shapeEllipse("MARK " + sc.id + " " + mi, 100, null, mk0.rgb, mk0.stroke || 7);
           me.ellipse.property("ADBE Vector Ellipse Size").setValue([mw, mh]);
+          if (mk0.front) frontMarks.push(me.layer);
           span(me.layer, ma, mb2); P(me.layer, "ADBE Position").setValue([mx, my]);
           P(me.layer, "ADBE Rotate Z").setValue(mk0.rotate === undefined ? -8 : mk0.rotate);
           me.layer.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").addProperty("ADBE Vector Filter - Trim");
@@ -613,6 +617,7 @@ for (var i = 0; i < D.scenes.length; i++) {
         } else {
           var isU = mk0.type === "underline"; if (isU && !mk0.h) mh = H * 0.006;
           var mr = shapeRect("MARK " + sc.id + " " + mi, mw, mh, mk0.rgb, 0);
+          if (mk0.front) frontMarks.push(mr.layer);
           mr.rect.property("ADBE Vector Rect Position").setValue([mw / 2, 0]);   // soldan sağa büyüsün
           span(mr.layer, ma, mb2); P(mr.layer, "ADBE Position").setValue([mx - mw / 2, my]);
           if (mk0.rotate) P(mr.layer, "ADBE Rotate Z").setValue(mk0.rotate);
@@ -648,6 +653,10 @@ for (var i = 0; i < D.scenes.length; i++) {
         }
       } catch (e) { log("etiket kurulamadı " + sc.id + ": " + e); }
     }
+  }
+  // "front": true işaretler etiketlerin üstüne çıkar (ismin üstünü çizen çizgi)
+  for (var fm = 0; fm < frontMarks.length; fm++) { try { frontMarks[fm].moveToBeginning(); } catch (e) {} }
+  if (false) {
   }
 
   // ---- sahne, ana kompozisyona tek 3B katman olarak girer; geçişler gerçek bir kameranın sahneler arasında uçmasıyla yapılır
